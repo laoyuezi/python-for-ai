@@ -1,9 +1,11 @@
 /* ============================================================
-   数据层：18 个章节，按 L0–L4 五层组织
+   数据层：26 个章节，按 B + L0–L4 六层组织
    每个章节包含：知识点、示例代码、Java 对照、5–6 道测验题
    ============================================================ */
 const LEVELS = [
-  {id:0, code:"L0", name:"生存层", color:"#64748b", soft:"#eef1f5", desc:"语法骨架、数据结构、函数 —— 有 Java 底子 3 天能过",
+  {id:-1, code:"B", name:"基础层", color:"#0d9488", soft:"#e6f7f5", desc:"变量、运算、缩进、循环、函数、类 —— Python 到底长什么样",
+   why:"你 5 年的编程经验全部落在 Java 的语法体系里。这一层把 Python 的表面语法逐个对照过来，学完再看代码就不会有「这行到底在干嘛」的停顿。"},
+  {id:0, code:"L0", name:"生存层", color:"#64748b", soft:"#eef1f5", desc:"数据结构、推导式、函数陷阱 —— 有 Java 底子 3 天能过",
    why:"这一层不用系统学。你 5 年的编程经验足够支撑理解，只需要把「Java 这样写，Python 怎么写」对齐一遍。"},
   {id:1, code:"L1", name:"工程层", color:"#0891b2", soft:"#e5f6fa", desc:"模块导入、虚拟环境、异常、日志 —— 装不下这些就装不下 AI 依赖",
    why:"AI 项目的依赖地狱比 Java 更严重。不会管虚拟环境，你第一天就会卡死在 ModuleNotFoundError 上。"},
@@ -16,6 +18,271 @@ const LEVELS = [
 ];
 
 const CHAPTERS = [
+/* ===== B 基础层 ===== */
+{
+  id:"B1", level:-1, title:"变量、类型与 None", minutes:12,
+  intro:"Python 的变量不是装值的盒子，是贴在对象上的标签。这一章把「类型去哪了」讲清楚 —— 弄明白这点，后面所有看起来莫名其妙的报错都有了解释。",
+  points:[
+    "<b>不用声明类型</b>：写 <code>age = 28</code> 就行，没有 <code>int age = 28</code> 这一层。类型跟着值走，不跟着变量名走。",
+    "<b>同一个变量可以换类型</b>：先 <code>x = 1</code> 再 <code>x = 'a'</code> 完全合法。类型检查发生在运行时，所以错误也发生在运行时。",
+    "<b>None 就是别的语言里的 null</b>：但它是一个真实的单例对象，判断要用 <code>is None</code>，不要用 <code>== None</code>。",
+    "<b>变量名用 snake_case</b>：<code>user_name</code> 而不是 <code>userName</code>。这是硬约定，代码检查工具会直接报警。",
+    "<b>a = b 不是复制</b>：两个名字指向同一个对象，改一个另一个跟着变。"
+  ],
+  code:"age = 28\nprint(type(age))         # <class 'int'>\n\nage = '二十八'           # 换成字符串，照样合法\nprint(type(age))         # <class 'str'>\n\nname = '张三'\nprint(f'{name}今年 {age} 岁')   # f-string，最常用的拼接方式\n\nx = None\nprint(x is None)         # True\nprint(type(None))        # <class 'NoneType'>\n\na = b = [1, 2]\na.append(3)\nprint(b)                 # [1, 2, 3]，改 a 就是改 b",
+  javaNote:"Java 是<b>静态强类型</b>：<code>int age = 28</code> 编译期定死，赋字符串直接编译失败。Python 是<b>动态强类型</b>：不检查变量是什么类型，但检查这次操作合不合法（<code>1 + 'a'</code> 照样抛 TypeError）。<br>结果就是：Python 的类型错误全部推迟到运行时。这正是 L2 那层的类型注解为什么值钱 —— 那是你手动给动态语言补回来的一层保险。",
+  quiz:[
+    {q:"这段代码输出什么？", code:"print(type(3 / 2))",
+     options:["<class 'int'>","<class 'float'>","<class 'str'>","报错"], answer:1,
+     explain:"Python 的 <code>/</code> 永远是<b>真除法</b>，<code>3 / 2</code> 得到 1.5，类型是 float。想要整数结果得写 <code>3 // 2</code>。Java 里两个 int 相除得 1，这是两边最容易算错的地方。"},
+    {q:"下面这段代码会怎样？", code:"x = 1\nx = 'hello'\nprint(x)",
+     options:["打印 hello","TypeError","SyntaxError","打印 1"], answer:0,
+     explain:"Python 变量只是名字，随时可以改指向别的类型对象，不会报错。Java 里 <code>int x = 1;</code> 之后赋字符串是编译错误，这就是动态类型和静态类型最直接的差别。"},
+    {q:"判断一个值是不是 None，规范写法是？",
+     options:["x == None","x is None","x = None","not x"], answer:1,
+     explain:"<code>is</code> 比较的是<b>是不是同一个对象</b>，None 是全局唯一的单例，所以 <code>is None</code> 又快又准。而 <code>not x</code> 会把 0、空字符串也判成假，语义完全不同。"},
+    {q:"这段代码打印什么？", code:"a = b = [1, 2]\na.append(3)\nprint(b)",
+     options:["[1, 2]","[1, 2, 3]","[3]","报错"], answer:1,
+     explain:"<code>a = b = [1, 2]</code> 只创建了一个列表对象，a 和 b 两个名字都指向它，改 a 就是改 b。要独立副本得写 <code>b = a.copy()</code> 或 <code>b = list(a)</code>。"},
+    {q:"这段代码会怎样？", code:"print(1 + '1')",
+     options:["打印 2","打印 11","TypeError","打印 1"], answer:2,
+     explain:"Python 不会偷偷做类型转换，整数和字符串相加直接抛 <b>TypeError</b>。要拼字符串得先 <code>str(1)</code>，或者直接用 f-string。Java 里 <code>1 + '1'</code> 会自动拼成 11，这个差异一定要记住。"},
+    {q:"按 Python 的命名约定，哪个变量名是规范的？",
+     options:["userName","user_name","UserName","userName_"], answer:1,
+     explain:"Python 用 <b>snake_case</b>（下划线分隔），Java 用 camelCase。这不是审美问题：ruff、pylint 这类工具默认就会对 camelCase 报警告，提交前会卡住。"}
+  ]
+},
+{
+  id:"B2", level:-1, title:"运算符与真假判断", minutes:12,
+  intro:"Python 的运算符看着和 Java 差不多，但有三处会咬人：幂运算的符号、and/or 的返回值、以及什么才算「假」。",
+  points:[
+    "<b>幂是 **，不是 ^</b>：<code>2 ** 10</code> 才是 1024，<code>2 ^ 10</code> 是「按位异或」，得到 8。",
+    "<b>and / or 返回的是操作数本身</b>，不是 True/False。所以 <code>name or '匿名'</code> 就是一行默认值。",
+    "<b>空的东西都是假的</b>：<code>0</code>、空字符串、空列表、空字典、<code>None</code> 在 if 里全算假。",
+    "<b>== 比内容，is 比身份</b>：两个内容相同的列表，<code>==</code> 得到 True，<code>is</code> 得到 False。",
+    "<b>支持链式比较</b>：<code>1 &lt; x &lt; 10</code> 直接写，不用拆成两个条件再 and 起来。"
+  ],
+  code:"print(2 ** 10)           # 1024\nprint(2 ^ 10)            # 8，这是按位异或\nprint(7 // 2, 7 % 2)     # 3 1\n\nprint(0 or '默认值')      # 默认值\nprint('abc' and 5)       # 5，返回后一个操作数\n\nprint([] == [])          # True，内容相同\nprint([] is [])          # False，不是同一个对象\n\nx = 5\nprint(1 < x < 10)        # True，链式比较\nprint('高' if x > 3 else '低')    # 高",
+  javaNote:"Java 的 <code>&amp;&amp;</code> 和 <code>||</code> 只返回 boolean，Python 的 <code>and</code> / <code>or</code> 返回操作数，所以能写出 <code>port = int(env or '8000')</code> 这种一行兜底。<br>Java 的三元 <code>a ? b : c</code> 在 Python 里是 <code>b if a else c</code> —— <b>条件跑到中间去了</b>，顺序完全变了，第一次写基本都会错。",
+  quiz:[
+    {q:"这段代码输出什么？", code:"print(2 ** 3)",
+     options:["8","6","9","1"], answer:0,
+     explain:"<code>**</code> 是幂运算，<code>2 ** 3</code> 是 2 的 3 次方等于 8。用 <code>^</code> 会得到 1（按位异或：010 与 011 异或得 001）。这是从 Java 或 C 转过来最容易混的一个符号。"},
+    {q:"这段代码输出什么？", code:"print(0 or 'x')",
+     options:["True","False","0","x"], answer:3,
+     explain:"<code>or</code> 返回的是<b>操作数本身</b>：前面是假值就返回后面那个。<code>0</code> 是假值，所以返回 'x'。这个特性让 <code>name or '匿名'</code> 成了 Python 里写默认值最常用的写法。"},
+    {q:"下面哪个结果正确？", code:"print([] == [])\nprint([] is [])",
+     options:["True  True","True  False","False True","False False"], answer:1,
+     explain:"<code>==</code> 比的是<b>内容</b>，两个空列表内容相同所以 True；<code>is</code> 比的是<b>是不是同一个对象</b>，这是两个不同的列表对象，所以 False。判断值用 ==，判断 None 用 is。"},
+    {q:"下面这个 if 会进入分支吗？", code:"if []:\n    print('进入')",
+     options:["会进入","不会进入","报错","取决于版本"], answer:1,
+     explain:"空列表是<b>假值</b>，不会进入分支。Python 里 0、空字符串、空列表、空字典、空元组、None 全都是假。所以判断「有没有数据」直接写 <code>if items:</code> 就行，不用先判断长度再判断 None。"},
+    {q:"这段代码打印什么？", code:"x = ''\ny = x or '默认'\nprint(y)",
+     options:["空字符串","默认","None","报错"], answer:1,
+     explain:"<code>x</code> 是空字符串，属于假值，<code>or</code> 就返回后面那个 '默认'。这一行等价于 <code>y = x if x else '默认'</code>，但更短，在配置读取和参数兜底里用得非常多。"},
+    {q:"print(1 &lt; 3 &lt; 5) 的结果是？",
+     options:["True","False","报错","True and True"], answer:0,
+     explain:"Python 支持<b>链式比较</b>，<code>1 &lt; 3 &lt; 5</code> 等价于 <code>1 &lt; 3 and 3 &lt; 5</code>，结果为 True。而且中间那个 3 只会求值一次，比 Java 里写两遍更省。"}
+  ]
+},
+{
+  id:"B3", level:-1, title:"缩进、条件分支与代码块", minutes:12,
+  intro:"Java 的花括号在 Python 里换成了缩进。这不是代码风格，是语法 —— 少一个空格程序就起不来。",
+  points:[
+    "<b>缩进就是代码块</b>：Java 用花括号划范围，Python 用缩进。同一个块里缩进不一致，直接 IndentationError，程序根本跑不起来。",
+    "<b>冒号不能漏</b>：<code>if x &gt; 0:</code> 结尾那个冒号是语法的一部分，不是排版。",
+    "<b>else if 要写成 elif</b>：第一天最容易犯的错，没有第二种写法。",
+    "<b>空代码块要写 pass</b>：Python 不允许空块，先占个位就用 <code>pass</code>。",
+    "<b>三元表达式条件在中间</b>：<code>'高' if score &gt; 80 else '低'</code>，和 Java 的 <code>a ? b : c</code> 顺序不同。"
+  ],
+  code:"score = 85\n\nif score >= 90:\n    print('A')\nelif score >= 80:\n    print('B')\nelse:\n    print('C')\n\n# 同一个块里必须完全一致：都用 4 个空格，或者都用 Tab，不能混用\nif score > 60:\n    print('及格')\n\n# 想先留个空分支，用 pass 占位\nif score < 0:\n    pass",
+  javaNote:"Java 的 <code>if (a) { } else if (b) { }</code> 在这里是 <code>if a:</code> / <code>elif b:</code> —— 括号可以省，冒号必须写。<br>另外 Python 没有 switch（3.10 起加了 match，但生态里用得很少），多分支就老老实实写 elif 链，或者用字典做映射。",
+  quiz:[
+    {q:"Python 的缩进规则是？",
+     options:["必须恰好 4 个空格","必须用 Tab","同一代码块内保持一致即可","不能缩进"], answer:2,
+     explain:"Python 不规定缩进几个空格，只要求<b>同一个代码块内完全一致</b>。混用空格和 Tab 会抛 TabError。社区约定是 4 个空格，ruff 会帮你检查这个。"},
+    {q:"Java 里的 else if 在 Python 里写成什么？",
+     options:["else if","elseif","elif","else_if"], answer:2,
+     explain:"Python 把它缩成一个关键字 <b>elif</b>。写成 <code>else if</code> 会报 SyntaxError —— 因为 <code>else</code> 后面必须跟冒号和缩进块，不能接另一个 if。"},
+    {q:"这段代码会怎样？", code:"x = 10\nif x > 5:\n    print('大')\nelif x > 8\n    print('很大')",
+     options:["正常打印 大","SyntaxError","IndentationError","什么都不打印"], answer:1,
+     explain:"<code>elif x &gt; 8</code> 后面<b>漏了冒号</b>，这是语法错误，代码根本不会执行。报错信息里的 <code>SyntaxError: expected ':'</code> 就是指这个。"},
+    {q:"想写一个暂时什么都不做的 if 分支，该填什么？",
+     options:["nothing","pass","...","null"], answer:1,
+     explain:"Python 不允许空代码块，必须至少有一条语句，占位就用 <b>pass</b>。写 <code>...</code>（省略号）在语法上也合法，但社区标准写法是 pass。"},
+    {q:"把「ok 为真就取 yes，否则取 no」写成 Python 表达式，正确的是？",
+     options:["ok ? 'yes' : 'no'","'yes' ? ok : 'no'","'yes' if ok else 'no'","if ok then 'yes' else 'no'"], answer:2,
+     explain:"Python 的三元表达式是 <code>值1 if 条件 else 值2</code>，<b>条件夹在中间</b>。Java 的 <code>? :</code> 在 Python 里完全不存在，照抄一定报错。"},
+    {q:"这段代码的输出是？", code:"x = 3\nif x > 1:\n    print('a')\n  print('b')",
+     options:["a 然后 b","只有 a","IndentationError","只有 b"], answer:2,
+     explain:"第二句 <code>print('b')</code> 缩进了 2 个空格，和上面 4 个空格不在同一层，Python 无法判断它属于哪个块，直接抛 <b>IndentationError</b>。"}
+  ]
+},
+{
+  id:"B4", level:-1, title:"循环与迭代", minutes:15,
+  intro:"Java 的 for 是三段式计数器，Python 的 for 只有一个语义：把一个可迭代对象里的东西依次取出来。这个思维转换很关键 —— 后面读流式输出、遍历工具列表全靠它。",
+  points:[
+    "<b>for 不是计数器</b>：<code>for i in range(n)</code> 更像 Java 的 for-each，而不是 <code>for (int i=0; i&lt;n; i++)</code>。",
+    "<b>range 是左闭右开</b>：<code>range(3)</code> 只给 0、1、2，不含 3。<code>range(1, 10, 3)</code> 是 1、4、7。",
+    "<b>要索引就用 enumerate</b>：<code>for i, v in enumerate(lst)</code>，不用自己维护计数器。",
+    "<b>并行遍历用 zip</b>：<code>for a, b in zip(xs, ys)</code>，长度不一致时按短的截断，不报错。",
+    "<b>没有 do-while</b>：Python 真没有，用 <code>while True</code> 加 break 模拟。"
+  ],
+  code:"for i in range(3):               # 0 1 2\n    print(i)\n\nfor i in range(1, 10, 3):        # 1 4 7，左闭右开\n    print(i)\n\nfor idx, name in enumerate(['a', 'b'], start=1):\n    print(idx, name)             # 1 a / 2 b\n\nfor x, y in zip([1, 2, 3], ['a', 'b']):\n    print(x, y)                  # 1 a / 2 b，按短的截断\n\ntotal = 0\nwhile total < 10:\n    total += 2\nprint(total)                     # 10",
+  javaNote:"循环变量在 for 结束<b>依然存在</b>，Python 没有块级作用域，这点会让 Java 程序员愣一下。<br><code>break</code> / <code>continue</code> 用法和 Java 一样。另外 Python 有个独有的 for-else（循环没被 break 打断才执行 else），读开源代码会遇到，自己写基本用不上。",
+  quiz:[
+    {q:"list(range(3)) 的结果是？",
+     options:["[1, 2, 3]","[0, 1, 2]","[0, 1, 2, 3]","[1, 2]"], answer:1,
+     explain:"<code>range(n)</code> 从 0 开始，到 n 之前结束（左闭右开），所以是 0、1、2。<b>不含 3</b>。这一点和 Java 的 <code>i &lt; n</code> 其实一致，但很多人会直觉以为包含终点。"},
+    {q:"list(range(1, 10, 3)) 的结果是？",
+     options:["[1, 4, 7, 10]","[1, 4, 7]","[1, 3, 6, 9]","[4, 7, 10]"], answer:1,
+     explain:"三个参数是 start、stop、step：从 1 开始，每次加 3，到 10 之前停。所以是 1、4、7。要倒序就用负步长 <code>range(10, 0, -1)</code>。"},
+    {q:"这段代码输出什么？", code:"d = {'a': 1, 'b': 2}\nfor k in d:\n    print(k)",
+     options:["a 然后 b","1 然后 2","('a', 1) 然后 ('b', 2)","报错"], answer:0,
+     explain:"直接遍历 dict 拿到的是<b>键</b>。要同时拿键和值用 <code>d.items()</code>：<code>for k, v in d.items():</code>。只要值用 <code>d.values()</code>。这是 Java 里 <code>map.keySet()</code> 的默认行为，容易混。"},
+    {q:"enumerate 的主要作用是？",
+     options:["给列表排序","同时拿到索引和值","去重","把列表转成字典"], answer:1,
+     explain:"<code>enumerate(lst)</code> 每次产出 <code>(索引, 值)</code> 两个元素。没有它就得自己 <code>for i in range(len(lst))</code> 再 <code>lst[i]</code>，既啰嗦又慢。"},
+    {q:"两列长度不同时 zip 会怎样？", code:"print(list(zip([1, 2, 3], ['a', 'b'])))",
+     options:["报错","按长的补齐 None","按短的截断","自动循环"], answer:2,
+     explain:"zip 以<b>最短的那个</b>为准，多余的元素直接丢掉，不报错。这个特性很危险 —— 数据对不齐时会静默丢数据。需要补齐就用 <code>itertools.zip_longest</code>。"},
+    {q:"这段代码能正常打印吗？", code:"for i in range(2):\n    pass\nprint(i)",
+     options:["报 NameError","打印 1","打印 2","打印 0"], answer:1,
+     explain:"Python 没有块级作用域，循环结束后 <code>i</code> 仍然保留最后一次的值，所以打印 1。Java 里 <code>for (int i...) {}</code> 之后 i 就出作用域了，这个差异要记住。"}
+  ]
+},
+{
+  id:"B5", level:-1, title:"函数：定义、参数与返回值", minutes:15,
+  intro:"Python 的函数没有重载、不写返回类型，还能一次返回多个值。这几条加起来，写法跟 Java 的方法差别不小。",
+  points:[
+    "<b>def 开头，冒号结尾</b>：<code>def add(a, b):</code>。参数不写类型也能跑，但实际项目里建议写（见 L2）。",
+    "<b>没有方法重载</b>：同名函数后定义的直接覆盖前面那个，想要多种调用方式就靠默认参数。",
+    "<b>可以返回多个值</b>：<code>return a, b</code> 实际返回的是一个元组，调用方解包接住。",
+    "<b>参数可以按名字传</b>：<code>f(y=2, x=1)</code> 顺序随便，只要名字对上。",
+    "<b>lambda 是只有一行的匿名函数</b>：适合当回调或排序的 key 直接传进去。"
+  ],
+  code:"def greet(name, greeting='你好'):\n    return f'{greeting}，{name}'\n\nprint(greet('张三'))                     # 你好，张三\nprint(greet(name='李四', greeting='早'))   # 早，李四\n\ndef stats(nums):\n    return min(nums), max(nums)           # 返回元组\n\nlo, hi = stats([3, 1, 4])                 # 解包接住\nprint(lo, hi)                             # 1 4\n\ndouble = lambda x: x * 2\nprint(double(5))                          # 10",
+  javaNote:"Java 的方法必须写在类里，Python 的函数可以直接放模块顶层。<b>没有重载</b>这件事影响最大：Java 里能写 <code>save(User)</code> 和 <code>save(Order)</code> 两个方法，Python 只能合成一个靠类型判断，或者起两个名字省事。<br><code>*args</code> / <code>**kwargs</code> 以及默认参数那个大坑，见 L0.3。",
+  quiz:[
+    {q:"lo, hi = stats([3, 1, 4]) 里，stats 实际返回的是什么类型？",
+     options:["list","tuple","dict","两个独立变量"], answer:1,
+     explain:"<code>return min(nums), max(nums)</code> 里那个逗号会打包成 <b>元组</b>，返回的是 <code>(1, 4)</code>，再被左边解包。Python 所谓的「多返回值」其实是元组的语法糖，不存在真正的多返回。"},
+    {q:"哪个调用是合法的？", code:"def f(a, b):\n    return a - b",
+     options:["f(b=2, a=5)","f(5)","f(5, 2, 1)","f(a=5)"], answer:0,
+     explain:"关键字参数可以打乱顺序，只要名字对得上。<code>f(5)</code> 少一个参数会 TypeError；<code>f(5,2,1)</code> 多一个也报错；<code>f(a=5)</code> 缺 b 同样不行。"},
+    {q:"同一个文件里写两个同名的 def，会发生什么？", code:"def f():\n    return 1\n\ndef f():\n    return 2\n\nprint(f())",
+     options:["报错","打印 1","打印 2","随机"], answer:2,
+     explain:"后定义的函数直接<b>覆盖</b>前面的，名字只指向最新的那个，所以打印 2。Python 没有重载这个概念，同名就是覆盖，也不会给出警告 —— 这是重构时很容易留下的隐形 bug。"},
+    {q:"lambda 最适合用在什么场景？",
+     options:["替代所有普通函数","需要多行逻辑时","作为参数传一个简单表达式，比如排序的 key","定义类方法"], answer:2,
+     explain:"lambda 只能写<b>一个表达式</b>，不能有多行语句。它的价值是省掉一个只有一行的 def，典型用法是 <code>sorted(items, key=lambda x: x['age'])</code>。逻辑一复杂就该换回 def。"},
+    {q:"这个函数调用后返回什么？", code:"def f():\n    pass\n\nprint(f())",
+     options:["None","0","False","报错"], answer:0,
+     explain:"没有 <code>return</code> 语句的函数一律返回 <b>None</b>。所以「这个函数有没有返回值」在 Python 里看不出来，只能靠类型注解 <code>-&gt; None</code> 声明。<code>-&gt;</code> 就是箭头写法，见 L2。"},
+    {q:"这段代码输出什么？", code:"def f(a, b=1):\n    return a + b\n\nprint(f(2), f(2, 3))",
+     options:["3 5","3 3","2 3","报错"], answer:0,
+     explain:"<code>f(2)</code> 里 b 用默认值 1，得 3；<code>f(2, 3)</code> 里 b 被 3 覆盖，得 5。默认参数只在<b>没传</b>的时候生效，传了就用传的。"}
+  ]
+},
+{
+  id:"B6", level:-1, title:"类与对象：self 和 __init__", minutes:15,
+  intro:"Python 的类跟 Java 的类概念完全一样，但语法上有三个必须先记住的点：self、__init__、以及没有 new。",
+  points:[
+    "<b>构造器叫 __init__</b>：前后各两个下划线，第一个参数永远是 self。",
+    "<b>self 就是 this</b>：区别是必须显式写在参数列表第一位，调用的时候又不用传。",
+    "<b>创建对象不用 new</b>：<code>Order(100)</code> 就行。",
+    "<b>属性不用提前声明</b>：方法里 <code>self.amount = amount</code> 一句就长出来了。",
+    "<b>类属性所有实例共享</b>：写在 class 里、方法外的变量，改一处全部实例都变。"
+  ],
+  code:"class Order:\n    tax_rate = 0.06              # 类属性，所有实例共享\n\n    def __init__(self, amount):\n        self.amount = amount     # 实例属性\n\n    def tax(self):\n        return self.amount * self.tax_rate\n\n    def __repr__(self):\n        return f'Order({self.amount})'\n\no = Order(100)\nprint(o.tax())        # 6.0\nprint(o)              # Order(100)",
+  javaNote:"<code>self</code> 相当于 Java 的 <code>this</code>，但必须显式声明成第一个参数 —— 调用 <code>o.tax()</code> 时 Python 自动把 <code>o</code> 塞进 self。<br>Java 的字段要先声明再赋值，Python 直接 <code>self.x = ...</code> 就创建了，代价是 IDE 补全不如 Java 好用。到 L2 用 dataclass 或 Pydantic 能把这个短板补回来。",
+  quiz:[
+    {q:"__init__ 方法相当于 Java 里的什么？",
+     options:["静态代码块","构造器","getter","main 方法"], answer:1,
+     explain:"<code>__init__</code> 是对象创建完成后自动调用的初始化方法，对应 Java 的构造器。注意它<b>不负责创建对象</b>（那是 <code>__new__</code> 的事），只负责往对象上挂初始属性。"},
+    {q:"下面这段代码哪里有问题？", code:"class A:\n    def __init__():\n        self.x = 1\n\na = A()",
+     options:["没问题","__init__ 少了 self 参数","类名不能是 A","缺 return"], answer:1,
+     explain:"实例方法的第一个参数必须是 <b>self</b>。<code>a = A()</code> 时 Python 会自动把实例传进去，但 <code>__init__</code> 不接收任何参数，直接抛 <code>TypeError: __init__() takes 0 positional arguments but 1 was given</code>。这个报错信息看起来莫名其妙，其实就是在说你漏了 self。"},
+    {q:"创建 Order 实例的正确写法是？",
+     options:["new Order(100)","Order.new(100)","Order(100)","Order.create(100)"], answer:2,
+     explain:"Python 没有 <code>new</code> 关键字，直接像调用函数一样调用类名就完成实例化。写了 <code>new</code> 反而会报 NameError。"},
+    {q:"这段代码打印什么？", code:"class A:\n    rate = 1\n\na = A()\nb = A()\nA.rate = 2\nprint(a.rate, b.rate)",
+     options:["1 1","2 2","1 2","报错"], answer:1,
+     explain:"<code>rate</code> 写在类里、方法外，是<b>类属性</b>，所有实例共享同一份。改类属性，所有实例读到的都变了，所以打印 2 2。避免踩坑的原则：可变数据放实例属性（在 __init__ 里赋值），别放类属性。"},
+    {q:"调用 o.tax() 的时候，self 需要传吗？",
+     options:["需要，写 o.tax(o)","不需要，Python 自动传入","需要写成 o.tax(self=o)","看情况"], answer:1,
+     explain:"通过实例调用方法时，Python 自动把实例绑定到 self，所以写 <code>o.tax()</code> 就行。只有在类里显式调用 <code>Order.tax(o)</code> 时才需要手动传 —— 这种写法很少见。"},
+    {q:"实例属性是在什么时候被创建的？", code:"class A:\n    def __init__(self):\n        self.x = 1\n\na = A()\nprint(hasattr(a, 'y'))",
+     options:["类定义时","__init__ 执行到 self.x = 1 时","调用 a.y 时","永远不创建"], answer:1,
+     explain:"Python 的属性是<b>赋值那一刻</b>才存在的，<code>__init__</code> 里没赋过的属性访问就会 AttributeError。所以 <code>hasattr(a, 'y')</code> 是 False。这也是为什么 Python 类没有「字段声明」这个概念。"}
+  ]
+},
+{
+  id:"B7", level:-1, title:"常用内置函数与标准库", minutes:15,
+  intro:"Python 有一大批开箱即用的函数和标准库，不装任何依赖就能覆盖 AI 项目里 80% 的日常操作。这一章只挑最常用的几个。",
+  points:[
+    "<b>len / sum / min / max / sorted 都是现成的</b>：排序标准写法是 <code>sorted(items, key=lambda x: x['score'], reverse=True)</code>。",
+    "<b>any / all 判断存在与全部</b>：<code>any(x &gt; 0 for x in nums)</code> 是「有任意一个成立」。",
+    "<b>json 模块处理所有接口数据</b>：<code>json.loads</code> 字符串转对象，<code>json.dumps</code> 反过来。中文要加 <code>ensure_ascii=False</code>。",
+    "<b>pathlib 比 os.path 好用</b>：<code>Path('a') / 'b.txt'</code> 用斜杠直接拼路径，跨平台不用管分隔符。",
+    "<b>import 有三种写法</b>：<code>import x</code>、<code>from x import y</code>、<code>import x as y</code>（模块机制见 L1.1）。"
+  ],
+  code:"import json\nfrom pathlib import Path\nfrom datetime import datetime\n\nitems = [{'name': 'a', 'score': 80}, {'name': 'b', 'score': 95}]\nprint(sorted(items, key=lambda x: x['score'], reverse=True)[0]['name'])   # b\n\nnums = [1, -2, 3]\nprint(any(x < 0 for x in nums))     # True\nprint(all(x > 0 for x in nums))     # False\n\ndata = json.loads('{\"a\": 1}')\nprint(data['a'])                    # 1\nprint(json.dumps({'中文': 1}, ensure_ascii=False))   # {\"中文\": 1}\n\np = Path('.') / 'examples' / 'demo.py'\nprint(p)                            # examples/demo.py\n\nprint(datetime.now().strftime('%Y-%m-%d %H:%M'))",
+  javaNote:"Java 排序要写 Comparator，或者用 Stream 的 sorted 加表达式；Python 一个 <code>key</code> 参数就够。<code>json</code> 对应 Jackson，但它是标准库，不用引依赖。<code>pathlib.Path</code> 对应 <code>java.nio.file.Path</code>，用起来还更顺手。",
+  quiz:[
+    {q:"sorted(items, key=lambda x: x['score']) 里的 key 参数是干什么的？",
+     options:["指定排序方向","指定用哪个字段比较","过滤数据","去重"], answer:1,
+     explain:"<code>key</code> 接收一个函数，作用是把每个元素<b>映射成一个用来比较的值</b>，排序时拿这个值比。方向由 <code>reverse=True</code> 控制。它对应 Java 的 <code>Comparator.comparing(...)</code>。"},
+    {q:"想让 json.dumps 输出中文而不是 \\u4e2d 这种转义，要加什么参数？",
+     options:["ensure_ascii=False","indent=2","sort_keys=True","encoding='utf-8'"], answer:0,
+     explain:"<code>ensure_ascii</code> 默认为 True，会把所有非 ASCII 字符转成 <code>\\uXXXX</code>。<b>写接口返回时必须设成 False</b>，否则中文全变成乱码一样的转义串。"},
+    {q:"any 和 all 的区别是？",
+     options:["any 判断全部成立，all 判断任一成立","any 判断任一成立，all 判断全部成立","两者完全一样","any 只能用于列表"], answer:1,
+     explain:"<b>any</b>：只要有一个为真就是 True。<b>all</b>：必须全部为真才是 True，遇到假值立刻停。两个都支持惰性求值，传生成器表达式时不会把整个集合算完。"},
+    {q:"用 pathlib 拼出 examples/demo.py 这个路径，正确写法是？",
+     options:["Path('examples').join('demo.py')","Path('examples') + 'demo.py'","Path('examples') / 'demo.py'","Path('examples', 'demo.py')"], answer:2,
+     explain:"<code>Path</code> 重载了除法运算符，用 <code>/</code> 拼路径是标准写法，Windows 和 Linux 都能正确生成分隔符。用字符串加号拼接在 Windows 上会混出反斜杠，很容易出错。"},
+    {q:"json.loads 接收什么、返回什么？",
+     options:["接收 dict，返回字符串","接收字符串，返回 dict/list 等对象","接收文件，返回字符串","接收字符串，返回字符串"], answer:1,
+     explain:"<b>loads</b> 里的 s 就是 string：把 JSON <b>字符串</b>解析成 Python 对象（dict / list / str / int）。反过来 <code>dumps</code> 把 Python 对象序列化成字符串。记法：带 s 的处理字符串，不带 s 的处理文件对象。"},
+    {q:"这段代码输出什么？", code:"print(any(x > 10 for x in [1, 20, 3]))\nprint(all(x > 10 for x in [1, 20, 3]))",
+     options:["True True","True False","False False","False True"], answer:1,
+     explain:"第一个：20 大于 10，存在成立的一个，所以 True。第二个：1 不满足，必须全部满足才算真，所以 False。括号里是生成器表达式，any 找到第一个真值就停了，不会把整个列表跑完。"}
+  ]
+},
+{
+  id:"B8", level:-1, title:"文件读写、编码与 with", minutes:15,
+  intro:"读文件写文件是 AI 项目里最基础的 IO：加载提示词模板、导出对话记录、读配置。Python 的写法比 Java 短很多，但编码这一关必须过。",
+  points:[
+    "<b>open 一定要写 encoding='utf-8'</b>：Windows 的默认编码是 GBK，不写就会在中文上抛 UnicodeDecodeError。",
+    "<b>with 自动关文件</b>：等价于 Java 的 try-with-resources，出了代码块自动 close，不用自己写 finally。",
+    "<b>逐行读别用 readlines()</b>：直接 <code>for line in f</code> 是流式的，几百 MB 的日志也不会把内存撑爆。",
+    "<b>模式记四个就够</b>：<code>r</code> 读、<code>w</code> 覆盖写、<code>a</code> 追加、<code>rb</code>/<code>wb</code> 二进制。",
+    "<b>小文件用 pathlib 一行搞定</b>：<code>Path('a.txt').read_text(encoding='utf-8')</code>。"
+  ],
+  code:"from pathlib import Path\n\nwith open('notes.txt', 'w', encoding='utf-8') as f:\n    f.write('第一行\\n')\n    f.write('第二行\\n')\n\nwith open('notes.txt', 'r', encoding='utf-8') as f:\n    for line in f:\n        print(line.strip())        # 逐行读，自动处理换行\n\n# 小文件一行读完\ntext = Path('notes.txt').read_text(encoding='utf-8')\nPath('copy.txt').write_text(text, encoding='utf-8')",
+  javaNote:"<code>with</code> 就是 Java 的 try-with-resources，原理是上下文管理器（见 L4.2）。<br>编码这事两个语言一样坑：Java 的 <code>new FileReader(f)</code> 用平台默认编码，Python 的 <code>open()</code> 也是 —— 所以在 Windows 上读中文文件都会翻车，解决办法都是<b>显式指定 UTF-8</b>。",
+  quiz:[
+    {q:"在 Windows 上用 open('a.txt') 读一个中文文本，最可能发生什么？",
+     options:["正常读出","UnicodeDecodeError","文件被清空","自动转成 UTF-8"], answer:1,
+     explain:"Windows 中文系统的默认编码是 GBK，遇到 UTF-8 的中文内容就会解码失败，抛 <b>UnicodeDecodeError</b>。规范写法是 <code>open('a.txt', encoding='utf-8')</code> —— 这一条能省掉大量莫名其妙的报错。"},
+    {q:"with open(...) as f: 这种写法的核心好处是？",
+     options:["读写更快","自动关闭文件，异常时也关","支持中文","能同时读多个文件"], answer:1,
+     explain:"<code>with</code> 保证离开代码块时一定调用 close，即使中间抛了异常。不用 with 就得自己写 try/finally，漏了就会文件句柄泄漏 —— 和 Java 的 try-with-resources 是同一个动机。"},
+    {q:"要读一个 500MB 的日志文件，哪种写法内存最省？",
+     options:["f.read()","f.readlines()","for line in f:","list(f)"], answer:2,
+     explain:"直接 <code>for line in f</code> 是<b>流式逐行</b>读，同一时刻内存里只有一行。而 <code>read()</code> 和 <code>readlines()</code> 会把整个文件拉进内存，500MB 的文件直接吃满。"},
+    {q:"用 'w' 模式打开一个已存在的文件，会发生什么？",
+     options:["在原内容后面追加","清空原内容重新写","报错","自动备份"], answer:1,
+     explain:"<code>w</code> 是<b>覆盖</b>模式，打开瞬间文件就被清空了，哪怕你一个字都没写。想追加必须用 <code>a</code>。这个坑很致命 —— 用 w 写日志会把历史全丢掉。"},
+    {q:"下面哪种模式用来往文件末尾追加内容？",
+     options:["r","w","a","x"], answer:2,
+     explain:"<code>a</code> 是 append，写入位置在文件末尾，不会清空原内容。另外 <code>x</code> 是「独占创建」，文件已存在就报错，适合防止覆盖的场景。"},
+    {q:"Path('a.txt').read_text(encoding='utf-8') 返回什么？",
+     options:["一个文件对象","字符串","字节","行列表"], answer:1,
+     explain:"<code>read_text</code> 直接返回解码好的 <b>字符串</b>，省掉 open/with/close 三行。对应的 <code>read_bytes</code> 返回字节。写文件用 <code>write_text</code>，同样一行搞定。"}
+  ]
+},
 /* ===== L0 生存层 ===== */
 {
   id:"L0.1", level:0, title:"数据结构：list / dict / tuple / set", minutes:15,

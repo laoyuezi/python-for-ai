@@ -162,7 +162,7 @@ function viewHome() {
   <section class="hero">
     <div class="hero-text">
       <h1>把 Python 学到<br><em>够做 AI 应用</em>为止</h1>
-      <p>五层知识体系，${CHAPTERS.length} 个章节，${CHAPTERS.reduce((s, c) => s + c.quiz.length, 0)} 道测验题。每一章学完立刻测，答错当场看解析。进度自动存在浏览器里。</p>
+      <p>${LEVELS.length} 层知识体系，${CHAPTERS.length} 个章节，${CHAPTERS.reduce((s, c) => s + c.quiz.length, 0)} 道测验题。每一章学完立刻测，答错当场看解析。进度自动存在浏览器里。</p>
       <div class="hero-actions">
         <a class="btn btn-primary btn-lg" href="#/ch/${nextCh.id}">${hasAny ? "继续学习" : "从第一章开始"} →</a>
         <a class="btn btn-ghost btn-lg" href="#/guide">这套系统怎么用</a>
