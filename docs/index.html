@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="面向 Java 后端转型 AI 应用开发的 Python 学习与测验系统：5 层知识体系、18 个章节、102 道测验题，进度本地保存。">
+<meta name="theme-color" content="#4f46e5">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><text x='16' y='22' font-size='15' font-family='monospace' font-weight='700' fill='white' text-anchor='middle'>Py</text></svg>">
+<title>Python for AI · 学习与测验系统</title>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="veil" id="veil"></div>
+<div class="app">
+
+  <!-- ==================== 侧栏 ==================== -->
+  <aside class="side" id="side">
+    <div class="side-head">
+      <div class="brand">
+        <div class="brand-mark">Py</div>
+        <div class="brand-name">Python for AI</div>
+      </div>
+      <div class="brand-sub">面向 Java 后端的转型学习系统</div>
+    </div>
+    <div class="side-progress">
+      <div class="sp-row"><span>总进度</span><span><b id="spPct">0</b>%</span></div>
+      <div class="bar"><i id="spBar" style="width:0%"></i></div>
+    </div>
+    <nav class="side-nav" id="sideNav"></nav>
+    <div class="side-foot">
+      <button class="mini-btn" data-go="review">错题本</button>
+      <button class="mini-btn" data-go="guide">使用说明</button>
+    </div>
+  </aside>
+
+  <!-- ==================== 主区 ==================== -->
+  <main class="main" id="main">
+    <div class="topbar" id="topbar">
+      <button class="burger" id="burger" aria-label="菜单">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M2 4h12M2 8h12M2 12h12"/>
+        </svg>
+      </button>
+      <div class="crumb" id="crumb"></div>
+      <div class="topbar-right" id="topbarRight"></div>
+    </div>
+    <div class="wrap" id="view"></div>
+  </main>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
